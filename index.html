@@ -1,0 +1,1953 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>ClearMind - Осознанное потребление контента</title>
+    <link rel="manifest" href="manifest.json">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        .glass { backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+        .gradient-border { background: linear-gradient(135deg, #6366f1, #8b5cf6, #a855f7); }
+        .progress-ring { transition: stroke-dashoffset 0.5s ease-in-out; }
+        .slide-up { animation: slideUp 0.3s ease-out; }
+        @keyframes slideUp { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes pulse-glow { 0%, 100% { box-shadow: 0 0 20px rgba(99, 102, 241, 0.4); } 50% { box-shadow: 0 0 40px rgba(99, 102, 241, 0.8); } }
+        .glow { animation: pulse-glow 2s infinite; }
+        .category-entertainment { --cat-color: #f43f5e; }
+        .category-education { --cat-color: #10b981; }
+        .category-social { --cat-color: #3b82f6; }
+        .category-news { --cat-color: #f59e0b; }
+        input[type="range"] { -webkit-appearance: none; background: transparent; }
+        input[type="range"]::-webkit-slider-track { height: 8px; border-radius: 4px; }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%; cursor: pointer; margin-top: -8px; }
+        .dark input[type="range"]::-webkit-slider-track { background: #334155; }
+        .dark input[type="range"]::-webkit-slider-thumb { background: #6366f1; }
+        .light input[type="range"]::-webkit-slider-track { background: #e2e8f0; }
+        .light input[type="range"]::-webkit-slider-thumb { background: #6366f1; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .slider-value-display { 
+            position: absolute; 
+            top: -35px; 
+            left: 50%; 
+            transform: translateX(-50%); 
+            background: #6366f1; 
+            color: white; 
+            padding: 4px 8px; 
+            border-radius: 6px; 
+            font-size: 12px; 
+            font-weight: 600; 
+            white-space: nowrap; 
+        }
+        .slider-value-display:after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 5px solid transparent;
+            border-right: 5px solid transparent;
+            border-top: 5px solid #6366f1;
+        }
+    </style>
+</head>
+<body class="dark:bg-slate-950 dark:text-white bg-gray-50 text-slate-900 min-h-screen transition-colors duration-300">
+    
+    <!-- Splash Screen -->
+    <div id="splashScreen" class="fixed inset-0 z-[100] dark:bg-slate-950 bg-white flex items-center justify-center transition-opacity duration-500">
+        <div class="text-center">
+            <div class="w-24 h-24 mx-auto mb-6 rounded-3xl gradient-border flex items-center justify-center glow">
+                <svg class="w-14 h-14 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                </svg>
+            </div>
+            <h1 class="text-3xl font-bold bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">ClearMind</h1>
+            <p class="text-slate-400 mt-2" data-i18n="splash.tagline">Осознанное потребление контента</p>
+        </div>
+    </div>
+
+    <!-- Onboarding -->
+    <div id="onboarding" class="fixed inset-0 z-50 dark:bg-slate-950 bg-white hidden">
+        <div class="h-full flex flex-col">
+            <div id="onboardingSlides" class="flex-1 overflow-hidden">
+                <!-- Slide 1 -->
+                <div class="slide h-full flex flex-col items-center justify-center p-8 text-center">
+                    <div class="w-32 h-32 mb-8 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center">
+                        <svg class="w-16 h-16 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <h2 class="text-2xl font-bold mb-4" data-i18n="onboarding.slide1.title">Ваше время — ваш капитал</h2>
+                    <p class="text-slate-400 max-w-sm" data-i18n="onboarding.slide1.desc">Каждую неделю у вас есть ограниченный бюджет внимания. ClearMind поможет тратить его осознанно.</p>
+                </div>
+                <!-- Slide 2 -->
+                <div class="slide h-full flex flex-col items-center justify-center p-8 text-center hidden">
+                    <div class="w-32 h-32 mb-8 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center">
+                        <svg class="w-16 h-16 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                        </svg>
+                    </div>
+                    <h2 class="text-2xl font-bold mb-4" data-i18n="onboarding.slide2.title">Бюджетируйте контент</h2>
+                    <p class="text-slate-400 max-w-sm" data-i18n="onboarding.slide2.desc">Распределяйте время по категориям: развлечения, образование, социализация, новости. Как финансовый менеджер, но для внимания.</p>
+                </div>
+                <!-- Slide 3 - Budget Setup -->
+                <div class="slide h-full flex flex-col p-6 hidden overflow-y-auto">
+                    <h2 class="text-2xl font-bold mb-2 text-center" data-i18n="onboarding.slide3.title">Настройте ваш бюджет</h2>
+                    <p class="text-slate-400 text-center mb-6" data-i18n="onboarding.slide3.desc">Сколько часов в неделю вы готовы выделить на каждую категорию?</p>
+                    
+                    <div class="space-y-6 flex-1">
+                        <!-- Entertainment -->
+                        <div class="dark:bg-slate-800/50 bg-white rounded-2xl p-5 border dark:border-slate-700 border-slate-200 relative">
+                            <div class="flex items-center gap-3 mb-4">
+                                <div class="w-12 h-12 rounded-xl bg-rose-500/20 flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                </div>
+                                <div class="flex-1">
+                                    <h3 class="font-semibold" data-i18n="categories.entertainment">Развлечения</h3>
+                                    <p class="text-sm text-slate-400">TikTok, YouTube, игры</p>
+                                </div>
+                                <span id="entertainmentValue" class="text-xl font-bold text-rose-500">7ч</span>
+                            </div>
+                            <div class="relative pt-4">
+                                <div id="entertainmentValueDisplay" class="slider-value-display">7 часов</div>
+                                <input type="range" id="entertainmentBudget" min="0" max="30" value="7" class="w-full">
+                            </div>
+                        </div>
+
+                        <!-- Education -->
+                        <div class="dark:bg-slate-800/50 bg-white rounded-2xl p-5 border dark:border-slate-700 border-slate-200 relative">
+                            <div class="flex items-center gap-3 mb-4">
+                                <div class="w-12 h-12 rounded-xl bg-emerald-500/20 flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                                    </svg>
+                                </div>
+                                <div class="flex-1">
+                                    <h3 class="font-semibold" data-i18n="categories.education">Образование</h3>
+                                    <p class="text-sm text-slate-400">Подкасты, статьи, курсы</p>
+                                </div>
+                                <span id="educationValue" class="text-xl font-bold text-emerald-500">5ч</span>
+                            </div>
+                            <div class="relative pt-4">
+                                <div id="educationValueDisplay" class="slider-value-display">5 часов</div>
+                                <input type="range" id="educationBudget" min="0" max="30" value="5" class="w-full">
+                            </div>
+                        </div>
+
+                        <!-- Social -->
+                        <div class="dark:bg-slate-800/50 bg-white rounded-2xl p-5 border dark:border-slate-700 border-slate-200 relative">
+                            <div class="flex items-center gap-3 mb-4">
+                                <div class="w-12 h-12 rounded-xl bg-blue-500/20 flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z"/>
+                                    </svg>
+                                </div>
+                                <div class="flex-1">
+                                    <h3 class="font-semibold" data-i18n="categories.social">Социализация</h3>
+                                    <p class="text-sm text-slate-400">Мессенджеры, соцсети</p>
+                                </div>
+                                <span id="socialValue" class="text-xl font-bold text-blue-500">10ч</span>
+                            </div>
+                            <div class="relative pt-4">
+                                <div id="socialValueDisplay" class="slider-value-display">10 часов</div>
+                                <input type="range" id="socialBudget" min="0" max="30" value="10" class="w-full">
+                            </div>
+                        </div>
+
+                        <!-- News -->
+                        <div class="dark:bg-slate-800/50 bg-white rounded-2xl p-5 border dark:border-slate-700 border-slate-200 relative">
+                            <div class="flex items-center gap-3 mb-4">
+                                <div class="w-12 h-12 rounded-xl bg-amber-500/20 flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/>
+                                    </svg>
+                                </div>
+                                <div class="flex-1">
+                                    <h3 class="font-semibold" data-i18n="categories.news">Новости и шум</h3>
+                                    <p class="text-sm text-slate-400">Ленты, агрегаторы</p>
+                                </div>
+                                <span id="newsValue" class="text-xl font-bold text-amber-500">3ч</span>
+                            </div>
+                            <div class="relative pt-4">
+                                <div id="newsValueDisplay" class="slider-value-display">3 часа</div>
+                                <input type="range" id="newsBudget" min="0" max="30" value="3" class="w-full">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Navigation -->
+            <div class="p-6 pb-8">
+                <div class="flex justify-center gap-2 mb-6">
+                    <div class="slide-dot w-2 h-2 rounded-full bg-indigo-500"></div>
+                    <div class="slide-dot w-2 h-2 rounded-full dark:bg-slate-700 bg-slate-300"></div>
+                    <div class="slide-dot w-2 h-2 rounded-full dark:bg-slate-700 bg-slate-300"></div>
+                </div>
+                <button id="nextSlideBtn" class="w-full py-4 rounded-2xl bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-semibold text-lg">
+                    <span data-i18n="onboarding.next">Далее</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Content Check Modal -->
+    <div id="contentCheckModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60">
+        <div class="dark:bg-slate-900 bg-white rounded-3xl p-6 max-w-sm w-full slide-up border dark:border-slate-700 border-slate-200">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center">
+                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold mb-2" data-i18n="contentCheck.title">Контент-чек</h3>
+                <p id="contentCheckMessage" class="text-slate-400"></p>
+            </div>
+            <div class="space-y-3">
+                <button id="contentCheckProceed" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-semibold" data-i18n="contentCheck.proceed">Да, начать сейчас</button>
+                <button id="contentCheckPostpone" class="w-full py-3 rounded-xl dark:bg-slate-800 bg-slate-100 dark:text-white text-slate-900 font-semibold" data-i18n="contentCheck.postpone">Отложить на потом</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Log Time Modal -->
+    <div id="logTimeModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60">
+        <div class="dark:bg-slate-900 bg-white rounded-3xl p-6 max-w-sm w-full slide-up border dark:border-slate-700 border-slate-200 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-xl font-bold" data-i18n="logTime.title">Записать время</h3>
+                <button id="closeLogModal" class="w-10 h-10 rounded-full dark:bg-slate-800 bg-slate-100 flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-2" data-i18n="logTime.category">Категория</label>
+                    <select id="logCategory" class="w-full p-3 rounded-xl dark:bg-slate-800 bg-slate-100 dark:text-white text-slate-900 border-none">
+                        <option value="entertainment" data-i18n="categories.entertainment">Развлечения</option>
+                        <option value="education" data-i18n="categories.education">Образование</option>
+                        <option value="social" data-i18n="categories.social">Социализация</option>
+                        <option value="news" data-i18n="categories.news">Новости</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium mb-2" data-i18n="logTime.duration">Длительность</label>
+                    <div class="flex gap-2">
+                        <input type="number" id="logHours" min="0" max="24" value="0" class="flex-1 p-3 rounded-xl dark:bg-slate-800 bg-slate-100 dark:text-white text-slate-900 text-center text-lg font-semibold">
+                        <span class="flex items-center text-slate-400" data-i18n="logTime.hours">ч</span>
+                        <input type="number" id="logMinutes" min="0" max="59" value="30" class="flex-1 p-3 rounded-xl dark:bg-slate-800 bg-slate-100 dark:text-white text-slate-900 text-center text-lg font-semibold">
+                        <span class="flex items-center text-slate-400" data-i18n="logTime.minutes">мин</span>
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium mb-2" data-i18n="logTime.app">Приложение / Источник</label>
+                    <input type="text" id="logApp" placeholder="YouTube, Instagram..." class="w-full p-3 rounded-xl dark:bg-slate-800 bg-slate-100 dark:text-white text-slate-900 dark:placeholder-slate-500 placeholder-slate-400">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium mb-2" data-i18n="logTime.note">Заметка (опционально)</label>
+                    <input type="text" id="logNote" placeholder="Что смотрели/читали?" class="w-full p-3 rounded-xl dark:bg-slate-800 bg-slate-100 dark:text-white text-slate-900 dark:placeholder-slate-500 placeholder-slate-400">
+                </div>
+                
+                <button id="saveLogBtn" class="w-full py-4 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-semibold mt-4" data-i18n="logTime.save">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Goal Modal -->
+    <div id="goalModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60">
+        <div class="dark:bg-slate-900 bg-white rounded-3xl p-6 max-w-sm w-full slide-up border dark:border-slate-700 border-slate-200">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-xl font-bold" data-i18n="goal.addTitle">Новая цель</h3>
+                <button id="closeGoalModal" class="w-10 h-10 rounded-full dark:bg-slate-800 bg-slate-100 flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-2" data-i18n="goal.name">Название цели</label>
+                    <input type="text" id="goalName" placeholder="Прочитать книгу..." class="w-full p-3 rounded-xl dark:bg-slate-800 bg-slate-100 dark:text-white text-slate-900">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium mb-2" data-i18n="goal.totalTime">Общее время для цели</label>
+                    <div class="flex gap-2">
+                        <input type="number" id="goalTotalHours" min="1" max="100" value="10" class="flex-1 p-3 rounded-xl dark:bg-slate-800 bg-slate-100 dark:text-white text-slate-900 text-center">
+                        <span class="flex items-center text-slate-400" data-i18n="logTime.hours">часов</span>
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium mb-2" data-i18n="goal.dailyContribution">Ежедневный вклад (из Развлечений)</label>
+                    <div class="flex gap-2">
+                        <input type="number" id="goalDailyMinutes" min="5" max="120" value="30" class="flex-1 p-3 rounded-xl dark:bg-slate-800 bg-slate-100 dark:text-white text-slate-900 text-center">
+                        <span class="flex items-center text-slate-400" data-i18n="logTime.minutes">минут</span>
+                    </div>
+                </div>
+                
+                <button id="saveGoalBtn" class="w-full py-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-semibold mt-4" data-i18n="goal.create">Создать цель</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Weekly Audit Modal -->
+    <div id="auditModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60">
+        <div class="dark:bg-slate-900 bg-white rounded-3xl p-6 max-w-sm w-full slide-up border dark:border-slate-700 border-slate-200 max-h-[90vh] overflow-y-auto">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center">
+                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold mb-2" data-i18n="audit.title">Еженедельный аудит</h3>
+                <p class="text-slate-400" data-i18n="audit.subtitle">Что было действительно ценным на этой неделе?</p>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-2" data-i18n="audit.bestContent">Самый полезный контент недели</label>
+                    <input type="text" id="auditBestContent" placeholder="Статья, видео, подкаст..." class="w-full p-3 rounded-xl dark:bg-slate-800 bg-slate-100 dark:text-white text-slate-900">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium mb-2" data-i18n="audit.link">Ссылка (опционально)</label>
+                    <input type="url" id="auditLink" placeholder="https://..." class="w-full p-3 rounded-xl dark:bg-slate-800 bg-slate-100 dark:text-white text-slate-900">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium mb-2" data-i18n="audit.feeling">Как вы себя чувствовали на этой неделе?</label>
+                    <div class="flex justify-between gap-2">
+                        <button class="feeling-btn flex-1 py-3 rounded-xl dark:bg-slate-800 bg-slate-100 text-2xl transition-all" data-feeling="1">😫</button>
+                        <button class="feeling-btn flex-1 py-3 rounded-xl dark:bg-slate-800 bg-slate-100 text-2xl transition-all" data-feeling="2">😐</button>
+                        <button class="feeling-btn flex-1 py-3 rounded-xl dark:bg-slate-800 bg-slate-100 text-2xl transition-all" data-feeling="3">🙂</button>
+                        <button class="feeling-btn flex-1 py-3 rounded-xl dark:bg-slate-800 bg-slate-100 text-2xl transition-all" data-feeling="4">😊</button>
+                        <button class="feeling-btn flex-1 py-3 rounded-xl dark:bg-slate-800 bg-slate-100 text-2xl transition-all" data-feeling="5">🤩</button>
+                    </div>
+                </div>
+                
+                <button id="saveAuditBtn" class="w-full py-4 rounded-xl bg-gradient-to-r from-purple-500 to-pink-600 text-white font-semibold mt-4" data-i18n="audit.save">Сохранить в Сокровищницу</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Achievements Modal -->
+    <div id="achievementsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60">
+        <div class="dark:bg-slate-900 bg-white rounded-3xl p-6 max-w-sm w-full slide-up border dark:border-slate-700 border-slate-200 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-xl font-bold">🏆 Достижения</h3>
+                <button id="closeAchievementsModal" class="w-10 h-10 rounded-full dark:bg-slate-800 bg-slate-100 flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <div id="achievementsList" class="space-y-4">
+                <!-- Achievements will be dynamically added here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="mainApp" class="hidden pb-24">
+        <!-- Header -->
+        <header class="sticky top-0 z-40 dark:bg-slate-950/90 bg-white/90 glass border-b dark:border-slate-800 border-slate-200">
+            <div class="flex items-center justify-between p-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl gradient-border flex items-center justify-center">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="font-bold">ClearMind</h1>
+                        <p id="currentWeek" class="text-xs text-slate-400"></p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="achievementsBtn" class="w-10 h-10 rounded-full dark:bg-slate-800 bg-slate-100 flex items-center justify-center relative">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+                        </svg>
+                        <span id="newAchievementsBadge" class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center hidden">!</span>
+                    </button>
+                    <button id="settingsBtn" class="w-10 h-10 rounded-full dark:bg-slate-800 bg-slate-100 flex items-center justify-center">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboardTab" class="tab-content p-4 space-y-6">
+            <!-- Week Summary Card -->
+            <div class="dark:bg-gradient-to-br dark:from-slate-800 dark:to-slate-900 bg-white rounded-3xl p-6 border dark:border-slate-700 border-slate-200 shadow-xl">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-lg font-bold" data-i18n="dashboard.weeklyBudget">Бюджет недели</h2>
+                    <span id="weeklyPercentage" class="text-2xl font-bold text-indigo-400">0%</span>
+                </div>
+                
+                <!-- Circular Progress -->
+                <div class="relative w-48 h-48 mx-auto mb-6">
+                    <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" class="text-slate-700 dark:text-slate-700 text-slate-200" stroke-width="8"/>
+                        <circle id="progressRing" cx="50" cy="50" r="45" fill="none" stroke="url(#gradient)" stroke-width="8" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="283" class="progress-ring"/>
+                        <defs>
+                            <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#6366f1"/>
+                                <stop offset="100%" stop-color="#a855f7"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center">
+                        <span id="totalSpentTime" class="text-3xl font-bold">0ч</span>
+                        <span class="text-sm text-slate-400" data-i18n="dashboard.of">из</span>
+                        <span id="totalBudgetTime" class="text-lg font-semibold text-slate-400">0ч</span>
+                    </div>
+                </div>
+
+                <!-- Categories Summary -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="dark:bg-slate-800/50 bg-slate-50 rounded-xl p-3 flex items-center gap-3">
+                        <div class="w-3 h-3 rounded-full bg-rose-500"></div>
+                        <div class="flex-1">
+                            <p class="text-xs text-slate-400" data-i18n="categories.entertainment">Развлечения</p>
+                            <p id="entertainmentSummary" class="font-semibold">0 / 0ч</p>
+                        </div>
+                    </div>
+                    <div class="dark:bg-slate-800/50 bg-slate-50 rounded-xl p-3 flex items-center gap-3">
+                        <div class="w-3 h-3 rounded-full bg-emerald-500"></div>
+                        <div class="flex-1">
+                            <p class="text-xs text-slate-400" data-i18n="categories.education">Образование</p>
+                            <p id="educationSummary" class="font-semibold">0 / 0ч</p>
+                        </div>
+                    </div>
+                    <div class="dark:bg-slate-800/50 bg-slate-50 rounded-xl p-3 flex items-center gap-3">
+                        <div class="w-3 h-3 rounded-full bg-blue-500"></div>
+                        <div class="flex-1">
+                            <p class="text-xs text-slate-400" data-i18n="categories.social">Социализация</p>
+                            <p id="socialSummary" class="font-semibold">0 / 0ч</p>
+                        </div>
+                    </div>
+                    <div class="dark:bg-slate-800/50 bg-slate-50 rounded-xl p-3 flex items-center gap-3">
+                        <div class="w-3 h-3 rounded-full bg-amber-500"></div>
+                        <div class="flex-1">
+                            <p class="text-xs text-slate-400" data-i18n="categories.news">Новости</p>
+                            <p id="newsSummary" class="font-semibold">0 / 0ч</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Insight Card -->
+            <div id="insightCard" class="dark:bg-gradient-to-r dark:from-indigo-900/50 dark:to-purple-900/50 bg-gradient-to-r from-indigo-50 to-purple-50 rounded-2xl p-5 border dark:border-indigo-800/50 border-indigo-200">
+                <div class="flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-full bg-indigo-500/20 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <p id="insightText" class="text-sm dark:text-slate-300 text-slate-700"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="grid grid-cols-2 gap-4">
+                <button id="quickLogBtn" class="dark:bg-slate-800 bg-white rounded-2xl p-5 text-left border dark:border-slate-700 border-slate-200 hover:border-indigo-500 transition-colors">
+                    <div class="w-12 h-12 rounded-xl bg-indigo-500/20 flex items-center justify-center mb-3">
+                        <svg class="w-6 h-6 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                        </svg>
+                    </div>
+                    <p class="font-semibold" data-i18n="dashboard.logTime">Записать время</p>
+                    <p class="text-xs text-slate-400" data-i18n="dashboard.logTimeDesc">Отметить использование</p>
+                </button>
+                
+                <button id="contentCheckBtn" class="dark:bg-slate-800 bg-white rounded-2xl p-5 text-left border dark:border-slate-700 border-slate-200 hover:border-amber-500 transition-colors">
+                    <div class="w-12 h-12 rounded-xl bg-amber-500/20 flex items-center justify-center mb-3">
+                        <svg class="w-6 h-6 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                        </svg>
+                    </div>
+                    <p class="font-semibold" data-i18n="dashboard.contentCheck">Контент-чек</p>
+                    <p class="text-xs text-slate-400" data-i18n="dashboard.contentCheckDesc">Осознанный старт</p>
+                </button>
+            </div>
+
+            <!-- Today's Log -->
+            <div class="dark:bg-slate-800/50 bg-white rounded-2xl border dark:border-slate-700 border-slate-200">
+                <div class="p-4 border-b dark:border-slate-700 border-slate-200">
+                    <h3 class="font-semibold" data-i18n="dashboard.todayLog">Сегодня</h3>
+                </div>
+                <div id="todayLogList" class="divide-y dark:divide-slate-700 divide-slate-200">
+                    <div class="p-4 text-center text-slate-400">
+                        <p data-i18n="dashboard.noLogs">Пока нет записей</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Goals Tab -->
+        <div id="goalsTab" class="tab-content hidden p-4 space-y-6">
+            <div class="flex items-center justify-between mb-2">
+                <h2 class="text-xl font-bold" data-i18n="goals.title">Копилка целей</h2>
+                <button id="addGoalBtn" class="w-10 h-10 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 flex items-center justify-center">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <p class="text-slate-400 text-sm" data-i18n="goals.description">Резервируйте время из развлечений для достижения целей</p>
+            
+            <div id="goalsList" class="space-y-4">
+                <div class="dark:bg-slate-800/50 bg-white rounded-2xl p-6 border dark:border-slate-700 border-slate-200 text-center">
+                    <div class="w-16 h-16 mx-auto mb-4 rounded-full dark:bg-slate-700 bg-slate-100 flex items-center justify-center">
+                        <svg class="w-8 h-8 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <p class="text-slate-400" data-i18n="goals.empty">У вас пока нет целей</p>
+                    <p class="text-sm text-slate-500 mt-1" data-i18n="goals.emptyHint">Нажмите + чтобы добавить первую</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Challenges Tab -->
+        <div id="challengesTab" class="tab-content hidden p-4 space-y-6">
+            <h2 class="text-xl font-bold" data-i18n="challenges.title">Локальные челленджи</h2>
+            
+            <!-- Active Challenge -->
+            <div id="activeChallengeCard" class="hidden dark:bg-gradient-to-br dark:from-purple-900/50 dark:to-pink-900/50 bg-gradient-to-br from-purple-50 to-pink-50 rounded-2xl p-5 border dark:border-purple-800/50 border-purple-200">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="px-3 py-1 rounded-full bg-purple-500/20 text-purple-400 text-xs font-semibold" data-i18n="challenges.active">Активен</span>
+                    <span id="challengeTimeLeft" class="text-sm text-slate-400"></span>
+                </div>
+                <h3 id="challengeTitle" class="text-lg font-bold mb-2">Тихий час</h3>
+                <p id="challengeDescription" class="text-sm text-slate-400 mb-4"></p>
+                <div id="offlineIdea" class="dark:bg-slate-900/50 bg-white rounded-xl p-4">
+                    <p class="text-xs text-slate-400 mb-1" data-i18n="challenges.ideaLabel">Идея для оффлайна:</p>
+                    <p id="ideaText" class="font-medium"></p>
+                </div>
+            </div>
+            
+            <!-- Available Challenges -->
+            <div class="space-y-4">
+                <h3 class="font-semibold text-slate-400" data-i18n="challenges.available">Доступные челленджи</h3>
+                
+                <div class="challenge-card dark:bg-slate-800 bg-white rounded-2xl p-5 border dark:border-slate-700 border-slate-200" data-challenge="quiet-hour">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-purple-500/20 flex items-center justify-center flex-shrink-0">
+                            <svg class="w-6 h-6 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.636 18.364a9 9 0 010-12.728m12.728 0a9 9 0 010 12.728m-9.9-2.829a5 5 0 010-7.07m7.072 0a5 5 0 010 7.07M13 12a1 1 0 11-2 0 1 1 0 012 0z"/>
+                            </svg>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-semibold" data-i18n="challenges.quietHour.title">Тихий час</h4>
+                            <p class="text-sm text-slate-400 mt-1" data-i18n="challenges.quietHour.desc">2 часа без экранов с идеей для оффлайн-активности</p>
+                        </div>
+                    </div>
+                    <button class="start-challenge-btn w-full mt-4 py-3 rounded-xl dark:bg-purple-500/20 bg-purple-50 text-purple-500 font-semibold" data-i18n="challenges.start">Начать</button>
+                </div>
+                
+                <div class="challenge-card dark:bg-slate-800 bg-white rounded-2xl p-5 border dark:border-slate-700 border-slate-200" data-challenge="morning-focus">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-amber-500/20 flex items-center justify-center flex-shrink-0">
+                            <svg class="w-6 h-6 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                            </svg>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-semibold" data-i18n="challenges.morningFocus.title">Утренний фокус</h4>
+                            <p class="text-sm text-slate-400 mt-1" data-i18n="challenges.morningFocus.desc">Первый час после пробуждения без соцсетей</p>
+                        </div>
+                    </div>
+                    <button class="start-challenge-btn w-full mt-4 py-3 rounded-xl dark:bg-amber-500/20 bg-amber-50 text-amber-500 font-semibold" data-i18n="challenges.start">Начать</button>
+                </div>
+                
+                <div class="challenge-card dark:bg-slate-800 bg-white rounded-2xl p-5 border dark:border-slate-700 border-slate-200" data-challenge="deep-work">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-blue-500/20 flex items-center justify-center flex-shrink-0">
+                            <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                            </svg>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-semibold" data-i18n="challenges.deepWork.title">Глубокая работа</h4>
+                            <p class="text-sm text-slate-400 mt-1" data-i18n="challenges.deepWork.desc">90 минут концентрации на важной задаче</p>
+                        </div>
+                    </div>
+                    <button class="start-challenge-btn w-full mt-4 py-3 rounded-xl dark:bg-blue-500/20 bg-blue-50 text-blue-500 font-semibold" data-i18n="challenges.start">Начать</button>
+                </div>
+            </div>
+            
+            <!-- Challenge History -->
+            <div>
+                <h3 class="font-semibold text-slate-400 mb-4" data-i18n="challenges.history">История челленджей</h3>
+                <div id="challengeHistory" class="space-y-3">
+                    <p class="text-center text-slate-500 py-4" data-i18n="challenges.noHistory">Вы пока не завершили ни одного челленджа</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Treasury Tab -->
+        <div id="treasuryTab" class="tab-content hidden p-4 space-y-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-bold" data-i18n="treasury.title">Сокровищница</h2>
+                    <p class="text-sm text-slate-400" data-i18n="treasury.subtitle">Ценный контент, сохраненный вами</p>
+                </div>
+                <button id="startAuditBtn" class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-500 to-pink-600 text-white text-sm font-semibold" data-i18n="treasury.addNew">+ Добавить</button>
+            </div>
+            
+            <div id="treasuryList" class="space-y-4">
+                <div class="dark:bg-slate-800/50 bg-white rounded-2xl p-6 border dark:border-slate-700 border-slate-200 text-center">
+                    <div class="w-16 h-16 mx-auto mb-4 rounded-full dark:bg-slate-700 bg-slate-100 flex items-center justify-center">
+                        <svg class="w-8 h-8 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+                        </svg>
+                    </div>
+                    <p class="text-slate-400" data-i18n="treasury.empty">Ваша сокровищница пуста</p>
+                    <p class="text-sm text-slate-500 mt-1" data-i18n="treasury.emptyHint">Сохраняйте ценный контент после еженедельного аудита</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Panel -->
+        <div id="settingsPanel" class="fixed inset-0 z-50 hidden">
+            <div class="absolute inset-0 bg-black/60" id="settingsOverlay"></div>
+            <div class="absolute right-0 top-0 bottom-0 w-full max-w-sm dark:bg-slate-900 bg-white slide-up overflow-y-auto">
+                <div class="sticky top-0 dark:bg-slate-900 bg-white border-b dark:border-slate-700 border-slate-200 p-4 flex items-center justify-between">
+                    <h2 class="text-xl font-bold" data-i18n="settings.title">Настройки</h2>
+                    <button id="closeSettings" class="w-10 h-10 rounded-full dark:bg-slate-800 bg-slate-100 flex items-center justify-center">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+                
+                <div class="p-4 space-y-6">
+                    <!-- Theme Toggle -->
+                    <div class="dark:bg-slate-800 bg-slate-50 rounded-2xl p-4">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl dark:bg-slate-700 bg-slate-200 flex items-center justify-center">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="font-semibold" data-i18n="settings.theme">Тема</p>
+                                    <p id="currentTheme" class="text-sm text-slate-400" data-i18n="settings.dark">Темная</p>
+                                </div>
+                            </div>
+                            <button id="themeToggle" class="w-14 h-8 rounded-full bg-indigo-500 relative transition-colors">
+                                <div class="absolute w-6 h-6 bg-white rounded-full top-1 left-1 transition-transform transform translate-x-6"></div>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Language Toggle -->
+                    <div class="dark:bg-slate-800 bg-slate-50 rounded-2xl p-4">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl dark:bg-slate-700 bg-slate-200 flex items-center justify-center">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="font-semibold" data-i18n="settings.language">Язык</p>
+                                    <p id="currentLanguage" class="text-sm text-slate-400">Русский</p>
+                                </div>
+                            </div>
+                            <button id="languageToggle" class="px-4 py-2 rounded-xl dark:bg-slate-700 bg-slate-200 font-semibold text-sm">
+                                EN
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Budget Settings -->
+                    <div class="dark:bg-slate-800 bg-slate-50 rounded-2xl p-4">
+                        <h3 class="font-semibold mb-4" data-i18n="settings.budgetTitle">Настройки бюджета</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm" data-i18n="categories.entertainment">Развлечения</span>
+                                <div class="flex items-center gap-2">
+                                    <input type="number" id="settingsEntertainment" min="0" max="50" class="w-16 p-2 rounded-lg dark:bg-slate-700 bg-slate-200 text-center text-sm">
+                                    <span class="text-sm text-slate-400" data-i18n="settings.hoursWeek">ч/нед</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm" data-i18n="categories.education">Образование</span>
+                                <div class="flex items-center gap-2">
+                                    <input type="number" id="settingsEducation" min="0" max="50" class="w-16 p-2 rounded-lg dark:bg-slate-700 bg-slate-200 text-center text-sm">
+                                    <span class="text-sm text-slate-400" data-i18n="settings.hoursWeek">ч/нед</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm" data-i18n="categories.social">Социализация</span>
+                                <div class="flex items-center gap-2">
+                                    <input type="number" id="settingsSocial" min="0" max="50" class="w-16 p-2 rounded-lg dark:bg-slate-700 bg-slate-200 text-center text-sm">
+                                    <span class="text-sm text-slate-400" data-i18n="settings.hoursWeek">ч/нед</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm" data-i18n="categories.news">Новости</span>
+                                <div class="flex items-center gap-2">
+                                    <input type="number" id="settingsNews" min="0" max="50" class="w-16 p-2 rounded-lg dark:bg-slate-700 bg-slate-200 text-center text-sm">
+                                    <span class="text-sm text-slate-400" data-i18n="settings.hoursWeek">ч/нед</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button id="saveBudgetSettings" class="w-full mt-4 py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-semibold" data-i18n="settings.saveBudget">Сохранить бюджет</button>
+                    </div>
+                    
+                    <!-- Reset Data -->
+                    <div class="dark:bg-slate-800 bg-slate-50 rounded-2xl p-4">
+                        <button id="resetDataBtn" class="w-full py-3 rounded-xl bg-red-500/20 text-red-500 font-semibold" data-i18n="settings.resetData">Сбросить все данные</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <nav class="fixed bottom-0 left-0 right-0 dark:bg-slate-900/95 bg-white/95 glass border-t dark:border-slate-800 border-slate-200 px-4 py-2 z-30">
+            <div class="flex justify-around max-w-lg mx-auto">
+                <button class="nav-btn active flex flex-col items-center py-2 px-4" data-tab="dashboard">
+                    <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                    </svg>
+                    <span class="text-xs" data-i18n="nav.dashboard">Обзор</span>
+                </button>
+                <button class="nav-btn flex flex-col items-center py-2 px-4 text-slate-400" data-tab="goals">
+                    <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span class="text-xs" data-i18n="nav.goals">Цели</span>
+                </button>
+                <button class="nav-btn flex flex-col items-center py-2 px-4 text-slate-400" data-tab="challenges">
+                    <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                    <span class="text-xs" data-i18n="nav.challenges">Челленджи</span>
+                </button>
+                <button class="nav-btn flex flex-col items-center py-2 px-4 text-slate-400" data-tab="treasury">
+                    <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+                    </svg>
+                    <span class="text-xs" data-i18n="nav.treasury">Сокровища</span>
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <script>
+        // ===== Translations =====
+        const translations = {
+            ru: {
+                splash: { tagline: 'Осознанное потребление контента' },
+                onboarding: {
+                    slide1: { title: 'Ваше время — ваш капитал', desc: 'Каждую неделю у вас есть ограниченный бюджет внимания. ClearMind поможет тратить его осознанно.' },
+                    slide2: { title: 'Бюджетируйте контент', desc: 'Распределяйте время по категориям: развлечения, образование, социализация, новости. Как финансовый менеджер, но для внимания.' },
+                    slide3: { title: 'Настройте ваш бюджет', desc: 'Сколько часов в неделю вы готовы выделить на каждую категорию?' },
+                    next: 'Далее', start: 'Начать'
+                },
+                categories: { entertainment: 'Развлечения', education: 'Образование', social: 'Социализация', news: 'Новости и шум' },
+                nav: { dashboard: 'Обзор', goals: 'Цели', challenges: 'Челленджи', treasury: 'Сокровища' },
+                dashboard: {
+                    weeklyBudget: 'Бюджет недели', of: 'из', logTime: 'Записать время', logTimeDesc: 'Отметить использование',
+                    contentCheck: 'Контент-чек', contentCheckDesc: 'Осознанный старт', todayLog: 'Сегодня', noLogs: 'Пока нет записей'
+                },
+                contentCheck: {
+                    title: 'Контент-чек',
+                    message: 'Сегодня у вас осталось {time} на "{category}". Вы уверены, что хотите начать сейчас?',
+                    proceed: 'Да, начать сейчас', postpone: 'Отложить на потом'
+                },
+                logTime: { title: 'Записать время', category: 'Категория', duration: 'Длительность', hours: 'ч', minutes: 'мин', app: 'Приложение / Источник', note: 'Заметка (опционально)', save: 'Сохранить' },
+                goals: { title: 'Копилка целей', description: 'Резервируйте время из развлечений для достижения целей', empty: 'У вас пока нет целей', emptyHint: 'Нажмите + чтобы добавить первую', progress: 'Прогресс', contribute: 'Вложить время' },
+                goal: { addTitle: 'Новая цель', name: 'Название цели', totalTime: 'Общее время для цели', dailyContribution: 'Ежедневный вклад (из Развлечений)', create: 'Создать цель' },
+                challenges: {
+                    title: 'Локальные челленджи', active: 'Активен', available: 'Доступные челленджи', history: 'История челленджей',
+                    start: 'Начать', noHistory: 'Вы пока не завершили ни одного челленджа', ideaLabel: 'Идея для оффлайна:',
+                    quietHour: { title: 'Тихий час', desc: '2 часа без экранов с идеей для оффлайн-активности' },
+                    morningFocus: { title: 'Утренний фокус', desc: 'Первый час после пробуждения без соцсетей' },
+                    deepWork: { title: 'Глубокая работа', desc: '90 минут концентрации на важной задаче' },
+                    completed: 'Завершен'
+                },
+                treasury: { title: 'Сокровищница', subtitle: 'Ценный контент, сохраненный вами', addNew: '+ Добавить', empty: 'Ваша сокровищница пуста', emptyHint: 'Сохраняйте ценный контент после еженедельного аудита' },
+                audit: { title: 'Еженедельный аудит', subtitle: 'Что было действительно ценным на этой неделе?', bestContent: 'Самый полезный контент недели', link: 'Ссылка (опционально)', feeling: 'Как вы себя чувствовали на этой неделе?', save: 'Сохранить в Сокровищницу' },
+                settings: { title: 'Настройки', theme: 'Тема', dark: 'Тёмная', light: 'Светлая', language: 'Язык', budgetTitle: 'Настройки бюджета', hoursWeek: 'ч/нед', saveBudget: 'Сохранить бюджет', resetData: 'Сбросить все данные' },
+                insights: {
+                    overBudget: 'Вы превысили бюджет на {category} на {percent}%. Попробуйте сократить завтра.',
+                    underBudget: 'Отлично! У вас осталось {hours}ч {category}. Может, инвестировать в образование?',
+                    balanced: 'Вы отлично балансируете свой бюджет внимания. Так держать!',
+                    noData: 'Начните записывать использование времени, чтобы получить персональные инсайты.',
+                    goalProgress: 'Вы уже накопили {hours}ч на цель "{name}". Еще немного!'
+                },
+                achievements: {
+                    title: 'Достижения',
+                    streakWeek: 'Неделя подряд',
+                    streakWeekDesc: '7 дней подряд с записью времени',
+                    perfectWeek: 'Идеальная неделя',
+                    perfectWeekDesc: 'Ни разу не превысили бюджет за неделю',
+                    goalMaster: 'Мастер целей',
+                    goalMasterDesc: 'Завершили 3 цели',
+                    treasuryCollector: 'Коллекционер сокровищ',
+                    treasuryCollectorDesc: 'Сохранили 10 ценных материалов',
+                    challengeMaster: 'Челленджер',
+                    challengeMasterDesc: 'Завершили 5 челленджей',
+                    balanceMaster: 'Мастер баланса',
+                    balanceMasterDesc: 'Все категории в рамках бюджета за неделю',
+                    firstGoal: 'Первая цель',
+                    firstGoalDesc: 'Создали первую цель',
+                    firstChallenge: 'Первый челлендж',
+                    firstChallengeDesc: 'Завершили первый челлендж',
+                    firstAudit: 'Первый аудит',
+                    firstAuditDesc: 'Провели первый еженедельный аудит'
+                },
+                offlineIdeas: [
+                    'Прогулка в ближайшем парке — найдите 5 видов птиц',
+                    'Посетите местную кофейню без телефона',
+                    'Зарисуйте что-то из окна',
+                    'Позвоните родителям или старому другу',
+                    'Сделайте 20-минутную растяжку',
+                    'Приготовьте новое блюдо по памяти',
+                    'Напишите письмо от руки',
+                    'Посетите ближайший музей или выставку'
+                ],
+                week: 'Неделя'
+            },
+            en: {
+                splash: { tagline: 'Mindful content consumption' },
+                onboarding: {
+                    slide1: { title: 'Your time is your capital', desc: 'Each week you have a limited attention budget. ClearMind helps you spend it mindfully.' },
+                    slide2: { title: 'Budget your content', desc: 'Allocate time by categories: entertainment, education, social, news. Like a financial manager, but for attention.' },
+                    slide3: { title: 'Set up your budget', desc: 'How many hours per week are you willing to allocate to each category?' },
+                    next: 'Next', start: 'Start'
+                },
+                categories: { entertainment: 'Entertainment', education: 'Education', social: 'Social', news: 'News & Noise' },
+                nav: { dashboard: 'Dashboard', goals: 'Goals', challenges: 'Challenges', treasury: 'Treasury' },
+                dashboard: {
+                    weeklyBudget: 'Weekly Budget', of: 'of', logTime: 'Log Time', logTimeDesc: 'Track usage',
+                    contentCheck: 'Content Check', contentCheckDesc: 'Mindful start', todayLog: 'Today', noLogs: 'No entries yet'
+                },
+                contentCheck: {
+                    title: 'Content Check',
+                    message: 'You have {time} left for "{category}" today. Are you sure you want to start now?',
+                    proceed: 'Yes, start now', postpone: 'Postpone'
+                },
+                logTime: { title: 'Log Time', category: 'Category', duration: 'Duration', hours: 'h', minutes: 'min', app: 'App / Source', note: 'Note (optional)', save: 'Save' },
+                goals: { title: 'Goal Piggy Bank', description: 'Reserve time from entertainment to achieve goals', empty: 'No goals yet', emptyHint: 'Tap + to add your first', progress: 'Progress', contribute: 'Contribute time' },
+                goal: { addTitle: 'New Goal', name: 'Goal name', totalTime: 'Total time for goal', dailyContribution: 'Daily contribution (from Entertainment)', create: 'Create Goal' },
+                challenges: {
+                    title: 'Local Challenges', active: 'Active', available: 'Available Challenges', history: 'Challenge History',
+                    start: 'Start', noHistory: 'You haven\'t completed any challenges yet', ideaLabel: 'Offline idea:',
+                    quietHour: { title: 'Quiet Hour', desc: '2 hours screen-free with offline activity idea' },
+                    morningFocus: { title: 'Morning Focus', desc: 'First hour after waking without social media' },
+                    deepWork: { title: 'Deep Work', desc: '90 minutes of concentration on important task' },
+                    completed: 'Completed'
+                },
+                treasury: { title: 'Treasury', subtitle: 'Valuable content saved by you', addNew: '+ Add', empty: 'Your treasury is empty', emptyHint: 'Save valuable content after weekly audit' },
+                audit: { title: 'Weekly Audit', subtitle: 'What was truly valuable this week?', bestContent: 'Most valuable content of the week', link: 'Link (optional)', feeling: 'How did you feel this week?', save: 'Save to Treasury' },
+                settings: { title: 'Settings', theme: 'Theme', dark: 'Dark', light: 'Light', language: 'Language', budgetTitle: 'Budget Settings', hoursWeek: 'h/week', saveBudget: 'Save Budget', resetData: 'Reset All Data' },
+                insights: {
+                    overBudget: 'You exceeded your {category} budget by {percent}%. Try to cut back tomorrow.',
+                    underBudget: 'Great! You have {hours}h of {category} left. Maybe invest in education?',
+                    balanced: 'You\'re balancing your attention budget excellently. Keep it up!',
+                    noData: 'Start logging your time usage to get personalized insights.',
+                    goalProgress: 'You\'ve saved {hours}h for "{name}". Almost there!'
+                },
+                achievements: {
+                    title: 'Achievements',
+                    streakWeek: 'Week Streak',
+                    streakWeekDesc: '7 consecutive days with time logs',
+                    perfectWeek: 'Perfect Week',
+                    perfectWeekDesc: 'Never exceeded budget for a week',
+                    goalMaster: 'Goal Master',
+                    goalMasterDesc: 'Completed 3 goals',
+                    treasuryCollector: 'Treasury Collector',
+                    treasuryCollectorDesc: 'Saved 10 valuable materials',
+                    challengeMaster: 'Challenger',
+                    challengeMasterDesc: 'Completed 5 challenges',
+                    balanceMaster: 'Balance Master',
+                    balanceMasterDesc: 'All categories within budget for a week',
+                    firstGoal: 'First Goal',
+                    firstGoalDesc: 'Created first goal',
+                    firstChallenge: 'First Challenge',
+                    firstChallengeDesc: 'Completed first challenge',
+                    firstAudit: 'First Audit',
+                    firstAuditDesc: 'Completed first weekly audit'
+                },
+                offlineIdeas: [
+                    'Walk in the nearest park — spot 5 bird species',
+                    'Visit a local coffee shop without your phone',
+                    'Sketch something from your window',
+                    'Call your parents or an old friend',
+                    'Do a 20-minute stretch session',
+                    'Cook a new dish from memory',
+                    'Write a letter by hand',
+                    'Visit a nearby museum or gallery'
+                ],
+                week: 'Week'
+            }
+        };
+
+        // ===== App State =====
+        let state = {
+            lang: 'ru',
+            theme: 'dark',
+            onboarded: false,
+            budget: { entertainment: 7, education: 5, social: 10, news: 3 },
+            logs: [],
+            goals: [],
+            treasury: [],
+            achievements: [],
+            challenges: { active: null, history: [] },
+            weekStart: getWeekStart(),
+            lastLoginDate: null,
+            currentStreak: 0,
+            streakDates: []
+        };
+
+        // ===== Helpers =====
+        function getWeekStart() {
+            const now = new Date();
+            const day = now.getDay();
+            const diff = now.getDate() - day + (day === 0 ? -6 : 1);
+            const weekStart = new Date(now.setDate(diff));
+            weekStart.setHours(0, 0, 0, 0);
+            return weekStart.toISOString().split('T')[0];
+        }
+
+        function formatTime(minutes) {
+            const h = Math.floor(minutes / 60);
+            const m = minutes % 60;
+            if (h === 0) return `${m}${state.lang === 'ru' ? 'мин' : 'min'}`;
+            if (m === 0) return `${h}${state.lang === 'ru' ? 'ч' : 'h'}`;
+            return `${h}${state.lang === 'ru' ? 'ч' : 'h'} ${m}${state.lang === 'ru' ? 'мин' : 'min'}`;
+        }
+
+        function formatHours(hours) {
+            return `${hours}${state.lang === 'ru' ? 'ч' : 'h'}`;
+        }
+
+        function getCategoryColor(cat) {
+            const colors = { entertainment: '#f43f5e', education: '#10b981', social: '#3b82f6', news: '#f59e0b' };
+            return colors[cat] || '#6366f1';
+        }
+
+        function getCategoryName(cat) {
+            return translations[state.lang].categories[cat] || cat;
+        }
+
+        // ===== Storage =====
+        function saveState() {
+            localStorage.setItem('clearmind_state', JSON.stringify(state));
+        }
+
+        function loadState() {
+            const saved = localStorage.getItem('clearmind_state');
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    state = { ...state, ...parsed };
+                    // Reset week if needed
+                    if (state.weekStart !== getWeekStart()) {
+                        state.weekStart = getWeekStart();
+                        state.logs = state.logs.filter(l => l.date >= state.weekStart);
+                    }
+                } catch (e) {
+                    console.log('Ошибка загрузки состояния, использую значения по умолчанию');
+                }
+            }
+        }
+
+        // ===== i18n =====
+        function t(key) {
+            const keys = key.split('.');
+            let value = translations[state.lang];
+            for (const k of keys) {
+                value = value?.[k];
+            }
+            return value || key;
+        }
+
+        function updateTranslations() {
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                const translation = t(key);
+                if (translation && translation !== key) {
+                    el.textContent = translation;
+                }
+            });
+        }
+
+        // ===== Theme =====
+        function setTheme(theme) {
+            state.theme = theme;
+            document.documentElement.classList.remove('dark', 'light');
+            document.documentElement.classList.add(theme);
+            document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#0f172a' : '#ffffff';
+            
+            const toggle = document.getElementById('themeToggle');
+            const indicator = toggle.querySelector('div');
+            if (theme === 'dark') {
+                toggle.classList.add('bg-indigo-500');
+                toggle.classList.remove('bg-slate-300');
+                indicator.classList.add('translate-x-6');
+                indicator.classList.remove('translate-x-0');
+                document.getElementById('currentTheme').textContent = t('settings.dark');
+            } else {
+                toggle.classList.remove('bg-indigo-500');
+                toggle.classList.add('bg-slate-300');
+                indicator.classList.remove('translate-x-6');
+                indicator.classList.add('translate-x-0');
+                document.getElementById('currentTheme').textContent = t('settings.light');
+            }
+            saveState();
+        }
+
+        // ===== Week Stats =====
+        function getWeekStats() {
+            const weekLogs = state.logs.filter(l => l.date >= state.weekStart);
+            const stats = { entertainment: 0, education: 0, social: 0, news: 0 };
+            weekLogs.forEach(log => {
+                if (stats.hasOwnProperty(log.category)) {
+                    stats[log.category] = (stats[log.category] || 0) + log.minutes;
+                }
+            });
+            return stats;
+        }
+
+        function getTodayStats() {
+            const today = new Date().toISOString().split('T')[0];
+            return state.logs.filter(l => l.date === today);
+        }
+
+        // ===== Achievements =====
+        function checkAchievements() {
+            const today = new Date().toISOString().split('T')[0];
+            const newAchievements = [];
+            
+            // Check for streak achievements
+            const todayLogs = getTodayStats();
+            if (todayLogs.length > 0) {
+                if (!state.streakDates.includes(today)) {
+                    state.streakDates.push(today);
+                    state.currentStreak = calculateCurrentStreak();
+                    
+                    // Achievement: 7-day streak
+                    if (state.currentStreak >= 7 && !hasAchievement('streakWeek')) {
+                        newAchievements.push({
+                            id: 'streakWeek',
+                            title: t('achievements.streakWeek'),
+                            description: t('achievements.streakWeekDesc'),
+                            date: today,
+                            icon: '🔥'
+                        });
+                    }
+                }
+            }
+            
+            // Check for perfect week achievement
+            const stats = getWeekStats();
+            const budget = state.budget;
+            const isPerfectWeek = Object.keys(stats).every(cat => 
+                stats[cat] <= budget[cat] * 60
+            );
+            if (isPerfectWeek && stats.entertainment + stats.education + stats.social + stats.news > 0 && !hasAchievement('perfectWeek')) {
+                newAchievements.push({
+                    id: 'perfectWeek',
+                    title: t('achievements.perfectWeek'),
+                    description: t('achievements.perfectWeekDesc'),
+                    date: today,
+                    icon: '⭐'
+                });
+            }
+            
+            // Check for goal achievements
+            if (state.goals.length > 0 && !hasAchievement('firstGoal')) {
+                newAchievements.push({
+                    id: 'firstGoal',
+                    title: t('achievements.firstGoal'),
+                    description: t('achievements.firstGoalDesc'),
+                    date: today,
+                    icon: '🎯'
+                });
+            }
+            
+            const completedGoals = state.goals.filter(g => g.current >= g.total).length;
+            if (completedGoals >= 3 && !hasAchievement('goalMaster')) {
+                newAchievements.push({
+                    id: 'goalMaster',
+                    title: t('achievements.goalMaster'),
+                    description: t('achievements.goalMasterDesc'),
+                    date: today,
+                    icon: '🏆'
+                });
+            }
+            
+            // Check for challenge achievements
+            if (state.challenges.history.length > 0 && !hasAchievement('firstChallenge')) {
+                newAchievements.push({
+                    id: 'firstChallenge',
+                    title: t('achievements.firstChallenge'),
+                    description: t('achievements.firstChallengeDesc'),
+                    date: today,
+                    icon: '⚡'
+                });
+            }
+            
+            if (state.challenges.history.length >= 5 && !hasAchievement('challengeMaster')) {
+                newAchievements.push({
+                    id: 'challengeMaster',
+                    title: t('achievements.challengeMaster'),
+                    description: t('achievements.challengeMasterDesc'),
+                    date: today,
+                    icon: '🛡️'
+                });
+            }
+            
+            // Check for treasury achievements
+            if (state.treasury.length > 0 && !hasAchievement('firstAudit')) {
+                newAchievements.push({
+                    id: 'firstAudit',
+                    title: t('achievements.firstAudit'),
+                    description: t('achievements.firstAuditDesc'),
+                    date: today,
+                    icon: '📝'
+                });
+            }
+            
+            if (state.treasury.length >= 10 && !hasAchievement('treasuryCollector')) {
+                newAchievements.push({
+                    id: 'treasuryCollector',
+                    title: t('achievements.treasuryCollector'),
+                    description: t('achievements.treasuryCollectorDesc'),
+                    date: today,
+                    icon: '💎'
+                });
+            }
+            
+            // Check for balance master achievement
+            const isBalanceMaster = Object.keys(stats).every(cat => 
+                stats[cat] >= budget[cat] * 60 * 0.3 && stats[cat] <= budget[cat] * 60
+            );
+            if (isBalanceMaster && Object.values(stats).reduce((a, b) => a + b, 0) > 0 && !hasAchievement('balanceMaster')) {
+                newAchievements.push({
+                    id: 'balanceMaster',
+                    title: t('achievements.balanceMaster'),
+                    description: t('achievements.balanceMasterDesc'),
+                    date: today,
+                    icon: '⚖️'
+                });
+            }
+            
+            // Add new achievements
+            newAchievements.forEach(achievement => {
+                achievement.new = true;
+                state.achievements.push(achievement);
+            });
+            
+            if (newAchievements.length > 0) {
+                saveState();
+                updateAchievementsUI();
+                showAchievementsNotification(newAchievements.length);
+            }
+            
+            return newAchievements;
+        }
+
+        function hasAchievement(id) {
+            return state.achievements.some(a => a.id === id);
+        }
+
+        function calculateCurrentStreak() {
+            const today = new Date();
+            const dates = [...state.streakDates].sort();
+            
+            let streak = 0;
+            let currentDate = new Date(today);
+            
+            // Remove duplicate dates and sort
+            const uniqueDates = [...new Set(dates)].sort();
+            
+            for (let i = uniqueDates.length - 1; i >= 0; i--) {
+                const date = new Date(uniqueDates[i]);
+                const diffDays = Math.floor((currentDate - date) / (1000 * 60 * 60 * 24));
+                
+                if (diffDays === 0) {
+                    // Same day
+                    streak++;
+                } else if (diffDays === 1) {
+                    // Consecutive day
+                    streak++;
+                    currentDate = date;
+                } else {
+                    // Streak broken
+                    break;
+                }
+            }
+            
+            return streak;
+        }
+
+        function updateAchievementsUI() {
+            const container = document.getElementById('achievementsList');
+            const hasNewAchievements = state.achievements.some(a => a.new);
+            
+            if (hasNewAchievements) {
+                document.getElementById('newAchievementsBadge').classList.remove('hidden');
+            } else {
+                document.getElementById('newAchievementsBadge').classList.add('hidden');
+            }
+            
+            if (state.achievements.length === 0) {
+                container.innerHTML = `
+                    <div class="dark:bg-slate-800 bg-slate-100 rounded-xl p-8 text-center">
+                        <div class="w-16 h-16 mx-auto mb-4 rounded-full dark:bg-slate-700 bg-slate-200 flex items-center justify-center">
+                            <svg class="w-8 h-8 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+                            </svg>
+                        </div>
+                        <p class="text-slate-400">Достижения появятся здесь</p>
+                        <p class="text-sm text-slate-500 mt-1">Продолжайте использовать приложение</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Sort achievements: new first, then by date
+            const sortedAchievements = [...state.achievements].sort((a, b) => {
+                if (a.new && !b.new) return -1;
+                if (!a.new && b.new) return 1;
+                return new Date(b.date) - new Date(a.date);
+            });
+            
+            container.innerHTML = sortedAchievements.map(achievement => `
+                <div class="dark:bg-slate-800 bg-white rounded-xl p-4 border ${achievement.new ? 'border-indigo-500' : 'dark:border-slate-700 border-slate-200'}">
+                    <div class="flex items-start gap-3">
+                        <div class="w-12 h-12 rounded-full ${achievement.new ? 'bg-indigo-500/20' : 'dark:bg-slate-700 bg-slate-100'} flex items-center justify-center text-xl">
+                            ${achievement.icon || '🏆'}
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2">
+                                <h4 class="font-semibold">${achievement.title}</h4>
+                                ${achievement.new ? '<span class="px-2 py-1 bg-indigo-500 text-white text-xs rounded-full">Новое</span>' : ''}
+                            </div>
+                            <p class="text-sm text-slate-400 mt-1">${achievement.description}</p>
+                            <p class="text-xs text-slate-500 mt-2">${new Date(achievement.date).toLocaleDateString(state.lang === 'ru' ? 'ru-RU' : 'en-US')}</p>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showAchievementsNotification(count) {
+            const badge = document.getElementById('newAchievementsBadge');
+            if (count > 0) {
+                badge.textContent = count > 9 ? '9+' : count.toString();
+                badge.classList.remove('hidden');
+                
+                // Add animation
+                badge.classList.add('animate-pulse');
+                setTimeout(() => {
+                    badge.classList.remove('animate-pulse');
+                }, 2000);
+            }
+        }
+
+        // ===== Dashboard Update =====
+        function updateDashboard() {
+            const stats = getWeekStats();
+            const totalBudget = (state.budget.entertainment + state.budget.education + state.budget.social + state.budget.news) * 60;
+            const totalSpent = stats.entertainment + stats.education + stats.social + stats.news;
+            const percentage = totalBudget > 0 ? Math.round((totalSpent / totalBudget) * 100) : 0;
+
+            document.getElementById('weeklyPercentage').textContent = `${percentage}%`;
+            document.getElementById('totalSpentTime').textContent = formatTime(totalSpent);
+            document.getElementById('totalBudgetTime').textContent = formatHours(Math.round(totalBudget / 60));
+
+            // Progress ring
+            const ring = document.getElementById('progressRing');
+            const circumference = 283;
+            const offset = circumference - (Math.min(percentage, 100) / 100) * circumference;
+            ring.style.strokeDashoffset = offset;
+
+            // Category summaries
+            ['entertainment', 'education', 'social', 'news'].forEach(cat => {
+                const spentMinutes = stats[cat] || 0;
+                const spentHours = Math.round((spentMinutes / 60) * 10) / 10;
+                const budgetHours = state.budget[cat];
+                document.getElementById(`${cat}Summary`).textContent = `${spentHours.toFixed(1)} / ${budgetHours}${state.lang === 'ru' ? 'ч' : 'h'}`;
+            });
+
+            // Current week display
+            const weekNum = Math.ceil((new Date() - new Date(new Date().getFullYear(), 0, 1)) / (7 * 24 * 60 * 60 * 1000));
+            document.getElementById('currentWeek').textContent = `${t('week')} ${weekNum}`;
+
+            // Insight
+            updateInsight(stats);
+
+            // Today's log
+            updateTodayLog();
+            
+            // Check achievements
+            checkAchievements();
+        }
+
+        function updateInsight(stats) {
+            const insightEl = document.getElementById('insightText');
+            const totalSpent = stats.entertainment + stats.education + stats.social + stats.news;
+            
+            if (totalSpent === 0) {
+                insightEl.textContent = t('insights.noData');
+                return;
+            }
+
+            // Check for goals
+            if (state.goals.length > 0) {
+                const goal = state.goals[0];
+                if (goal.current > 0) {
+                    insightEl.textContent = t('insights.goalProgress')
+                        .replace('{hours}', (goal.current / 60).toFixed(1))
+                        .replace('{name}', goal.name);
+                    return;
+                }
+            }
+
+            // Check budget status
+            const categories = ['entertainment', 'education', 'social', 'news'];
+            for (const cat of categories) {
+                const budgetMinutes = state.budget[cat] * 60;
+                const spentMinutes = stats[cat] || 0;
+                if (spentMinutes > budgetMinutes) {
+                    const percent = Math.round(((spentMinutes - budgetMinutes) / budgetMinutes) * 100);
+                    insightEl.textContent = t('insights.overBudget')
+                        .replace('{category}', getCategoryName(cat))
+                        .replace('{percent}', percent);
+                    return;
+                }
+            }
+
+            // Check if under budget
+            const entBudgetMinutes = state.budget.entertainment * 60;
+            const entSpentMinutes = stats.entertainment || 0;
+            if (entSpentMinutes < entBudgetMinutes * 0.5) {
+                const remainingHours = ((entBudgetMinutes - entSpentMinutes) / 60).toFixed(1);
+                insightEl.textContent = t('insights.underBudget')
+                    .replace('{hours}', remainingHours)
+                    .replace('{category}', getCategoryName('entertainment'));
+                return;
+            }
+
+            insightEl.textContent = t('insights.balanced');
+        }
+
+        function updateTodayLog() {
+            const todayLogs = getTodayStats();
+            const container = document.getElementById('todayLogList');
+
+            if (todayLogs.length === 0) {
+                container.innerHTML = `<div class="p-4 text-center text-slate-400"><p data-i18n="dashboard.noLogs">${t('dashboard.noLogs')}</p></div>`;
+                return;
+            }
+
+            container.innerHTML = todayLogs.map(log => `
+                <div class="p-4 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background: ${getCategoryColor(log.category)}20">
+                        <div class="w-3 h-3 rounded-full" style="background: ${getCategoryColor(log.category)}"></div>
+                    </div>
+                    <div class="flex-1">
+                        <p class="font-medium">${log.app || getCategoryName(log.category)}</p>
+                        <p class="text-sm text-slate-400">${log.note || ''}</p>
+                    </div>
+                    <span class="text-sm font-semibold">${formatTime(log.minutes)}</span>
+                </div>
+            `).join('');
+        }
+
+        // ===== Goals =====
+        function updateGoalsList() {
+            const container = document.getElementById('goalsList');
+            
+            if (state.goals.length === 0) {
+                container.innerHTML = `
+                    <div class="dark:bg-slate-800/50 bg-white rounded-2xl p-6 border dark:border-slate-700 border-slate-200 text-center">
+                        <div class="w-16 h-16 mx-auto mb-4 rounded-full dark:bg-slate-700 bg-slate-100 flex items-center justify-center">
+                            <svg class="w-8 h-8 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <p class="text-slate-400">${t('goals.empty')}</p>
+                        <p class="text-sm text-slate-500 mt-1">${t('goals.emptyHint')}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = state.goals.map((goal, idx) => {
+                const progress = (goal.current / goal.total) * 100;
+                return `
+                    <div class="dark:bg-slate-800 bg-white rounded-2xl p-5 border dark:border-slate-700 border-slate-200">
+                        <div class="flex items-start justify-between mb-4">
+                            <div>
+                                <h4 class="font-semibold">${goal.name}</h4>
+                                <p class="text-sm text-slate-400">${formatTime(goal.current)} / ${formatTime(goal.total)}</p>
+                            </div>
+                            <button class="delete-goal-btn w-8 h-8 rounded-full dark:bg-slate-700 bg-slate-100 flex items-center justify-center" data-idx="${idx}">
+                                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="relative h-4 dark:bg-slate-700 bg-slate-200 rounded-full overflow-hidden mb-4">
+                            <div class="absolute inset-y-0 left-0 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all" style="width: ${Math.min(progress, 100)}%"></div>
+                        </div>
+                        <button class="contribute-goal-btn w-full py-3 rounded-xl dark:bg-emerald-500/20 bg-emerald-50 text-emerald-500 font-semibold" data-idx="${idx}">${t('goals.contribute')} (+${goal.dailyMinutes}${state.lang === 'ru' ? 'мин' : 'min'})</button>
+                    </div>
+                `;
+            }).join('');
+
+            // Add event listeners
+            document.querySelectorAll('.delete-goal-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const idx = parseInt(btn.dataset.idx);
+                    state.goals.splice(idx, 1);
+                    saveState();
+                    updateGoalsList();
+                });
+            });
+
+            document.querySelectorAll('.contribute-goal-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const idx = parseInt(btn.dataset.idx);
+                    const goal = state.goals[idx];
+                    goal.current += goal.dailyMinutes;
+                    if (goal.current >= goal.total) {
+                        goal.current = goal.total;
+                    }
+                    saveState();
+                    updateGoalsList();
+                    updateDashboard();
+                });
+            });
+        }
+
+        // ===== Treasury =====
+        function updateTreasuryList() {
+            const container = document.getElementById('treasuryList');
+            
+            if (state.treasury.length === 0) {
+                container.innerHTML = `
+                    <div class="dark:bg-slate-800/50 bg-white rounded-2xl p-6 border dark:border-slate-700 border-slate-200 text-center">
+                        <div class="w-16 h-16 mx-auto mb-4 rounded-full dark:bg-slate-700 bg-slate-100 flex items-center justify-center">
+                            <svg class="w-8 h-8 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+                            </svg>
+                        </div>
+                        <p class="text-slate-400">${t('treasury.empty')}</p>
+                        <p class="text-sm text-slate-500 mt-1">${t('treasury.emptyHint')}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = state.treasury.map((item, idx) => `
+                <div class="dark:bg-slate-800 bg-white rounded-2xl p-5 border dark:border-slate-700 border-slate-200">
+                    <div class="flex items-start justify-between">
+                        <div class="flex-1">
+                            <p class="font-semibold">${item.content}</p>
+                            ${item.link ? `<a href="${item.link}" target="_blank" class="text-sm text-indigo-400 hover:underline">${item.link}</a>` : ''}
+                            <p class="text-xs text-slate-400 mt-2">${new Date(item.date).toLocaleDateString(state.lang === 'ru' ? 'ru-RU' : 'en-US')}</p>
+                        </div>
+                        <span class="text-2xl">${['😫', '😐', '🙂', '😊', '🤩'][item.feeling - 1] || '🙂'}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ===== Challenges =====
+        function updateChallengesUI() {
+            const activeCard = document.getElementById('activeChallengeCard');
+            
+            if (state.challenges.active) {
+                const challenge = state.challenges.active;
+                const endTime = new Date(challenge.endTime);
+                const now = new Date();
+                
+                if (now >= endTime) {
+                    // Challenge completed
+                    state.challenges.history.push({
+                        ...challenge,
+                        completedAt: now.toISOString()
+                    });
+                    state.challenges.active = null;
+                    saveState();
+                    updateChallengesUI();
+                    return;
+                }
+                
+                activeCard.classList.remove('hidden');
+                const remaining = Math.max(0, Math.ceil((endTime - now) / 60000));
+                document.getElementById('challengeTimeLeft').textContent = formatTime(remaining);
+                document.getElementById('challengeTitle').textContent = challenge.title;
+                document.getElementById('challengeDescription').textContent = challenge.description;
+                document.getElementById('ideaText').textContent = challenge.offlineIdea;
+            } else {
+                activeCard.classList.add('hidden');
+            }
+            
+            // Update history
+            const historyContainer = document.getElementById('challengeHistory');
+            if (state.challenges.history.length === 0) {
+                historyContainer.innerHTML = `<p class="text-center text-slate-500 py-4">${t('challenges.noHistory')}</p>`;
+            } else {
+                historyContainer.innerHTML = state.challenges.history.slice(-5).reverse().map(c => `
+                    <div class="dark:bg-slate-800 bg-white rounded-xl p-4 border dark:border-slate-700 border-slate-200 flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-green-500/20 flex items-center justify-center">
+                            <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                        </div>
+                        <div class="flex-1">
+                            <p class="font-medium">${c.title}</p>
+                            <p class="text-xs text-slate-400">${new Date(c.completedAt).toLocaleDateString(state.lang === 'ru' ? 'ru-RU' : 'en-US')}</p>
+                        </div>
+                        <span class="text-xs text-green-500">${t('challenges.completed')}</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function startChallenge(type) {
+            const ideas = translations[state.lang].offlineIdeas;
+            const randomIdea = ideas[Math.floor(Math.random() * ideas.length)];
+            
+            const challenges = {
+                'quiet-hour': {
+                    title: t('challenges.quietHour.title'),
+                    description: t('challenges.quietHour.desc'),
+                    duration: 120
+                },
+                'morning-focus': {
+                    title: t('challenges.morningFocus.title'),
+                    description: t('challenges.morningFocus.desc'),
+                    duration: 60
+                },
+                'deep-work': {
+                    title: t('challenges.deepWork.title'),
+                    description: t('challenges.deepWork.desc'),
+                    duration: 90
+                }
+            };
+            
+            const challengeData = challenges[type];
+            const endTime = new Date(Date.now() + challengeData.duration * 60000);
+            
+            state.challenges.active = {
+                type,
+                title: challengeData.title,
+                description: challengeData.description,
+                offlineIdea: randomIdea,
+                startTime: new Date().toISOString(),
+                endTime: endTime.toISOString()
+            };
+            
+            saveState();
+            updateChallengesUI();
+        }
+
+        // ===== Event Listeners =====
+        function initEventListeners() {
+            // Navigation
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const tab = btn.dataset.tab;
+                    document.querySelectorAll('.nav-btn').forEach(b => {
+                        b.classList.remove('active', 'text-indigo-500');
+                        b.classList.add('text-slate-400');
+                    });
+                    btn.classList.add('active', 'text-indigo-500');
+                    btn.classList.remove('text-slate-400');
+                    
+                    document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
+                    document.getElementById(`${tab}Tab`).classList.remove('hidden');
+                });
+            });
+
+            // Settings
+            document.getElementById('settingsBtn').addEventListener('click', () => {
+                document.getElementById('settingsPanel').classList.remove('hidden');
+                // Load current budget values
+                document.getElementById('settingsEntertainment').value = state.budget.entertainment;
+                document.getElementById('settingsEducation').value = state.budget.education;
+                document.getElementById('settingsSocial').value = state.budget.social;
+                document.getElementById('settingsNews').value = state.budget.news;
+            });
+
+            document.getElementById('closeSettings').addEventListener('click', () => {
+                document.getElementById('settingsPanel').classList.add('hidden');
+            });
+
+            document.getElementById('settingsOverlay').addEventListener('click', () => {
+                document.getElementById('settingsPanel').classList.add('hidden');
+            });
+
+            // Theme toggle
+            document.getElementById('themeToggle').addEventListener('click', () => {
+                setTheme(state.theme === 'dark' ? 'light' : 'dark');
+            });
+
+            // Language toggle
+            document.getElementById('languageToggle').addEventListener('click', () => {
+                state.lang = state.lang === 'ru' ? 'en' : 'ru';
+                document.getElementById('languageToggle').textContent = state.lang === 'ru' ? 'EN' : 'RU';
+                document.getElementById('currentLanguage').textContent = state.lang === 'ru' ? 'Русский' : 'English';
+                document.documentElement.lang = state.lang;
+                updateTranslations();
+                updateDashboard();
+                updateGoalsList();
+                updateTreasuryList();
+                updateChallengesUI();
+                updateAchievementsUI();
+                saveState();
+            });
+
+            // Achievements
+            document.getElementById('achievementsBtn').addEventListener('click', () => {
+                document.getElementById('achievementsModal').classList.remove('hidden');
+                document.getElementById('achievementsModal').classList.add('flex');
+                updateAchievementsUI();
+                
+                // Mark all achievements as seen
+                state.achievements.forEach(a => a.new = false);
+                saveState();
+                document.getElementById('newAchievementsBadge').classList.add('hidden');
+            });
+
+            document.getElementById('closeAchievementsModal').addEventListener('click', () => {
+                document.getElementById('achievementsModal').classList.add('hidden');
+                document.getElementById('achievementsModal').classList.remove('flex');
+            });
+
+            // Save budget settings
+            document.getElementById('saveBudgetSettings').addEventListener('click', () => {
+                state.budget.entertainment = parseInt(document.getElementById('settingsEntertainment').value) || 0;
+                state.budget.education = parseInt(document.getElementById('settingsEducation').value) || 0;
+                state.budget.social = parseInt(document.getElementById('settingsSocial').value) || 0;
+                state.budget.news = parseInt(document.getElementById('settingsNews').value) || 0;
+                saveState();
+                updateDashboard();
+                document.getElementById('settingsPanel').classList.add('hidden');
+            });
+
+            // Reset data
+            document.getElementById('resetDataBtn').addEventListener('click', () => {
+                if (confirm(state.lang === 'ru' ? 'Вы уверены? Все данные будут удалены.' : 'Are you sure? All data will be deleted.')) {
+                    localStorage.removeItem('clearmind_state');
+                    location.reload();
+                }
+            });
+
+            // Log time modal
+            document.getElementById('quickLogBtn').addEventListener('click', () => {
+                document.getElementById('logTimeModal').classList.remove('hidden');
+                document.getElementById('logTimeModal').classList.add('flex');
+            });
+
+            document.getElementById('closeLogModal').addEventListener('click', () => {
+                document.getElementById('logTimeModal').classList.add('hidden');
+                document.getElementById('logTimeModal').classList.remove('flex');
+            });
+
+            document.getElementById('saveLogBtn').addEventListener('click', () => {
+                const category = document.getElementById('logCategory').value;
+                const hours = parseInt(document.getElementById('logHours').value) || 0;
+                const minutes = parseInt(document.getElementById('logMinutes').value) || 0;
+                const totalMinutes = hours * 60 + minutes;
+                
+                if (totalMinutes > 0) {
+                    state.logs.push({
+                        id: Date.now(),
+                        category,
+                        minutes: totalMinutes,
+                        app: document.getElementById('logApp').value,
+                        note: document.getElementById('logNote').value,
+                        date: new Date().toISOString().split('T')[0],
+                        timestamp: new Date().toISOString()
+                    });
+                    saveState();
+                    updateDashboard();
+                    
+                    // Reset form
+                    document.getElementById('logHours').value = 0;
+                    document.getElementById('logMinutes').value = 30;
+                    document.getElementById('logApp').value = '';
+                    document.getElementById('logNote').value = '';
+                }
+                
+                document.getElementById('logTimeModal').classList.add('hidden');
+                document.getElementById('logTimeModal').classList.remove('flex');
+            });
+
+            // Content check
+            document.getElementById('contentCheckBtn').addEventListener('click', () => {
+                const stats = getWeekStats();
+                const categories = ['entertainment', 'social', 'news'];
+                const randomCat = categories[Math.floor(Math.random() * categories.length)];
+                const spent = stats[randomCat] || 0;
+                const budget = state.budget[randomCat] * 60;
+                const remaining = Math.max(0, budget - spent);
+                
+                document.getElementById('contentCheckMessage').textContent = t('contentCheck.message')
+                    .replace('{time}', formatTime(remaining))
+                    .replace('{category}', getCategoryName(randomCat));
+                
+                document.getElementById('contentCheckModal').classList.remove('hidden');
+                document.getElementById('contentCheckModal').classList.add('flex');
+            });
+
+            document.getElementById('contentCheckProceed').addEventListener('click', () => {
+                document.getElementById('contentCheckModal').classList.add('hidden');
+                document.getElementById('contentCheckModal').classList.remove('flex');
+                // Open log modal
+                document.getElementById('logTimeModal').classList.remove('hidden');
+                document.getElementById('logTimeModal').classList.add('flex');
+            });
+
+            document.getElementById('contentCheckPostpone').addEventListener('click', () => {
+                document.getElementById('contentCheckModal').classList.add('hidden');
+                document.getElementById('contentCheckModal').classList.remove('flex');
+            });
+
+            // Goals
+            document.getElementById('addGoalBtn').addEventListener('click', () => {
+                document.getElementById('goalModal').classList.remove('hidden');
+                document.getElementById('goalModal').classList.add('flex');
+            });
+
+            document.getElementById('closeGoalModal').addEventListener('click', () => {
+                document.getElementById('goalModal').classList.add('hidden');
+                document.getElementById('goalModal').classList.remove('flex');
+            });
+
+            document.getElementById('saveGoalBtn').addEventListener('click', () => {
+                const name = document.getElementById('goalName').value.trim();
+                const totalHours = parseInt(document.getElementById('goalTotalHours').value) || 10;
+                const dailyMinutes = parseInt(document.getElementById('goalDailyMinutes').value) || 30;
+                
+                if (name) {
+                    state.goals.push({
+                        id: Date.now(),
+                        name,
+                        total: totalHours * 60,
+                        current: 0,
+                        dailyMinutes,
+                        createdAt: new Date().toISOString()
+                    });
+                    saveState();
+                    updateGoalsList();
+                    
+                    document.getElementById('goalName').value = '';
+                }
+                
+                document.getElementById('goalModal').classList.add('hidden');
+                document.getElementById('goalModal').classList.remove('flex');
+            });
+
+            // Audit / Treasury
+            document.getElementById('startAuditBtn').addEventListener('click', () => {
+                document.getElementById('auditModal').classList.remove('hidden');
+                document.getElementById('auditModal').classList.add('flex');
+            });
+
+            document.querySelectorAll('.feeling-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.feeling-btn').forEach(b => {
+                        b.classList.remove('ring-2', 'ring-indigo-500');
+                    });
+                    btn.classList.add('ring-2', 'ring-indigo-500');
+                    btn.dataset.selected = 'true';
+                });
+            });
+
+            document.getElementById('saveAuditBtn').addEventListener('click', () => {
+                const content = document.getElementById('auditBestContent').value.trim();
+                const link = document.getElementById('auditLink').value.trim();
+                const feelingBtn = document.querySelector('.feeling-btn[data-selected="true"]');
+                const feeling = feelingBtn ? parseInt(feelingBtn.dataset.feeling) : 3;
+                
+                if (content) {
+                    state.treasury.push({
+                        id: Date.now(),
+                        content,
+                        link: link || null,
+                        feeling,
+                        date: new Date().toISOString()
+                    });
+                    saveState();
+                    updateTreasuryList();
+                    
+                    document.getElementById('auditBestContent').value = '';
+                    document.getElementById('auditLink').value = '';
+                    document.querySelectorAll('.feeling-btn').forEach(b => {
+                        b.classList.remove('ring-2', 'ring-indigo-500');
+                        delete b.dataset.selected;
+                    });
+                }
+                
+                document.getElementById('auditModal').classList.add('hidden');
+                document.getElementById('auditModal').classList.remove('flex');
+            });
+
+            // Challenges
+            document.querySelectorAll('.start-challenge-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const card = e.target.closest('.challenge-card');
+                    const challengeType = card.dataset.challenge;
+                    startChallenge(challengeType);
+                });
+            });
+        }
+
+        // ===== Onboarding =====
+        function initOnboarding() {
+            let currentSlide = 0;
+            const slides = document.querySelectorAll('.slide');
+            const dots = document.querySelectorAll('.slide-dot');
+            const nextBtn = document.getElementById('nextSlideBtn');
+
+            // Initialize slider value displays
+            ['entertainment', 'education', 'social', 'news'].forEach(cat => {
+                const slider = document.getElementById(`${cat}Budget`);
+                const valueDisplay = document.getElementById(`${cat}ValueDisplay`);
+                const valueSpan = document.getElementById(`${cat}Value`);
+                
+                if (slider && valueDisplay && valueSpan) {
+                    // Set initial display
+                    valueDisplay.textContent = `${slider.value} часов`;
+                    valueSpan.textContent = `${slider.value}ч`;
+                    
+                    // Update on input
+                    slider.addEventListener('input', () => {
+                        valueDisplay.textContent = `${slider.value} часов`;
+                        valueSpan.textContent = `${slider.value}ч`;
+                    });
+                }
+            });
+
+            nextBtn.addEventListener('click', () => {
+                if (currentSlide < slides.length - 1) {
+                    slides[currentSlide].classList.add('hidden');
+                    currentSlide++;
+                    slides[currentSlide].classList.remove('hidden');
+                    
+                    dots.forEach((d, i) => {
+                        d.classList.toggle('bg-indigo-500', i === currentSlide);
+                        d.classList.toggle('dark:bg-slate-700', i !== currentSlide);
+                        d.classList.toggle('bg-slate-300', i !== currentSlide);
+                    });
+
+                    if (currentSlide === slides.length - 1) {
+                        nextBtn.querySelector('span').textContent = t('onboarding.start');
+                    }
+                } else {
+                    // Save budget and finish onboarding
+                    state.budget = {
+                        entertainment: parseInt(document.getElementById('entertainmentBudget').value) || 7,
+                        education: parseInt(document.getElementById('educationBudget').value) || 5,
+                        social: parseInt(document.getElementById('socialBudget').value) || 10,
+                        news: parseInt(document.getElementById('newsBudget').value) || 3
+                    };
+                    state.onboarded = true;
+                    saveState();
+                    
+                    document.getElementById('onboarding').classList.add('hidden');
+                    document.getElementById('mainApp').classList.remove('hidden');
+                    updateDashboard();
+                    updateAchievementsUI();
+                }
+            });
+        }
+
+        // ===== Init =====
+        function init() {
+            loadState();
+            
+            // Apply theme
+            setTheme(state.theme);
+            
+            // Apply language
+            document.documentElement.lang = state.lang;
+            document.getElementById('languageToggle').textContent = state.lang === 'ru' ? 'EN' : 'RU';
+            document.getElementById('currentLanguage').textContent = state.lang === 'ru' ? 'Русский' : 'English';
+            updateTranslations();
+            
+            // Hide splash after delay
+            setTimeout(() => {
+                document.getElementById('splashScreen').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('splashScreen').classList.add('hidden');
+                    
+                    if (!state.onboarded) {
+                        document.getElementById('onboarding').classList.remove('hidden');
+                        initOnboarding();
+                    } else {
+                        document.getElementById('mainApp').classList.remove('hidden');
+                        updateDashboard();
+                        updateGoalsList();
+                        updateTreasuryList();
+                        updateChallengesUI();
+                        updateAchievementsUI();
+                    }
+                }, 500);
+            }, 1500);
+            
+            initEventListeners();
+            
+            // Update challenge timer every minute
+            setInterval(() => {
+                if (state.challenges.active) {
+                    updateChallengesUI();
+                }
+            }, 60000);
+        }
+
+        // Start
+        document.addEventListener('DOMContentLoaded', init);
+
+        // Register service worker for PWA (optional)
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(() => {
+                // Ignore if service worker fails
+            });
+        }
+    </script>
+</body>
+</html>
